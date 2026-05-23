@@ -158,6 +158,7 @@
     <input id="queryInput" type="text">
     <button onclick="search()">Search</button>
   </div>
+  <div id="progressStatus" style="display:none; margin-top:12px; font-size:14px; color:#333;"></div>
 </div>
 
 <div id="actionBar" style="display:none; margin-bottom:15px;">
@@ -188,7 +189,12 @@ function connectWS() {
         break;
 
       case "db_done":
+        clearDBProgress();
         showToast("success", "Database created", "Scanned " + msg.count + " images.");
+        break;
+
+      case "db_progress":
+        showDBProgress(msg.current, msg.total);
         break;
 
       case "search_result":
@@ -203,6 +209,7 @@ function connectWS() {
         break;
 
       case "error":
+        clearDBProgress();
         showToast("error", msg.cmd ? msg.cmd + " failed" : "Error", msg.message || msg.error || "Unknown error.");
         break;
 
@@ -235,6 +242,7 @@ function createDB() {
   const root = document.getElementById("rootInput").value;
   if (!root) return alert("Root is empty.");
 
+  showDBProgress('Start creating datebase.');
   ws.send(JSON.stringify({ cmd: "create_db", payload: root }));
 }
 
@@ -268,6 +276,22 @@ function addCard(item) {
 function updateSelection() {
   const any = document.querySelectorAll('.sel:checked').length > 0;
   document.getElementById("actionBar").style.display = any ? "block" : "none";
+}
+
+function showDBProgress(current, total) {
+  const status = document.getElementById("progressStatus");
+  status.style.display = "block";
+  if (typeof total === 'number' && total > 0) {
+    status.textContent = `Creating DB: ${current} / ${total}`;
+  } else {
+    status.textContent = current;
+  }
+}
+
+function clearDBProgress() {
+  const status = document.getElementById("progressStatus");
+  status.style.display = "none";
+  status.textContent = "";
 }
 
 function toAbsolutePath(path) {

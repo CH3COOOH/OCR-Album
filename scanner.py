@@ -1,3 +1,4 @@
+import os
 from azstd_py import afile
 from pathlib import Path
 import pathdb
@@ -16,7 +17,11 @@ class Scanner:
         self.tree = afile.fileLstMaker(self.root, filter_=['.jpg', '.JPG', '.png', '.PNG'])
         return self.tree
     
-    def create_db(self, batch_size=10):
+    def create_db(self, batch_size=10, progress_callback=None, force_rebuild=False):
+        if force_rebuild and os.path.exists(self.db.db_fname):
+            os.remove(self.db.db_fname)
+            self.db = pathdb.PathDB(fname=self.db.db_fname)
+
         if self.ocr == None:
             self.ocr = ocr.OCRFactory(n_thread=self.n_thread, gpu=self.gpu)
         batch = []
@@ -25,6 +30,8 @@ class Scanner:
         root_path = Path(self.root).resolve()
         for img in self.tree:
             n_record += 1
+            if progress_callback:
+                progress_callback(n_record, n_files)
             print(f"Reading: {n_record}/{n_files}")
             text = self.ocr.img2Text(img)
             if text == '':

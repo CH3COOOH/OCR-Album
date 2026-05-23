@@ -3,6 +3,7 @@ from azstd_py import lowestdb
 
 class PathDB:
     def __init__(self, fname='index.db'):
+        self.db_fname = fname
         self.db = lowestdb.LowestDB([('OCR_TXT', 'TEXT')], db_fname=fname, table_name='IMG_PATH')
 
     def add_record(self, img_path, text):

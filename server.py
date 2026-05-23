@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 from pathlib import Path
+import os
 import shutil
 import asyncio
 import websockets
@@ -41,7 +42,7 @@ class WSServer:
         try:
             cmd = j_msg.get('cmd')
             if cmd == 'create_db':
-                pass
+                await self._handle_create_db(ws, j_msg)
             elif cmd == 'search':
                 qu = j_msg['payload']
                 an = self.scanner.query(qu)
@@ -106,6 +107,21 @@ class WSServer:
             'detail': detail,
         }
         await ws.send(json.dumps(payload))
+
+    async def _handle_create_db(self, ws, j_msg):
+        self.scanner.create_tree()
+        loop = asyncio.get_running_loop()
+
+        def progress_cb(current, total):
+            loop.call_soon_threadsafe(lambda: asyncio.create_task(ws.send(json.dumps({
+                'type': 'db_progress',
+                'current': current,
+                'total': total
+            }))))
+
+        await loop.run_in_executor(None, self.scanner.create_db, 10, progress_cb, True)
+        await ws.send(json.dumps({'type': 'db_done', 'count': len(self.scanner.tree)}))
+        await self._send_result(ws, 'create_db', 'Database recreated successfully.')
 
     async def _handle_copy(self, ws, j_msg):
         src_paths = self._resolve_source_paths(j_msg.get('paths', []))
@@ -220,7 +236,7 @@ class WSServer:
 
 
 async def main():
-    server = WSServer("localhost", 8765)
+    server = WSServer("localhost", conf['backend_port'])
     await server.run_forever()
 
 if __name__ == "__main__":

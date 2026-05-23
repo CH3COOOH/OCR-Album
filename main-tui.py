@@ -15,7 +15,7 @@ if __name__ == '__main__':
     opt_ope = tui.ask_input_line('Select operation:', '1-Create 2-Query')
     if opt_ope == '1':
         handler.create_tree()
-        handler.create_db()
+        handler.create_db(force_rebuild=True)
     else:
         while True:
             query = tui.ask_input_line('Input query word:')

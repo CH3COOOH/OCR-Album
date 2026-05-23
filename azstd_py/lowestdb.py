@@ -13,7 +13,9 @@ class LowestDB:
 		self.table_name = table_name
 		self.hash_map = {}
 		self.columns = columns  ## [(label1, dtype1), (label2, dtype2), ...]
-		if os.path.exists(db_fname) == False:
+		if not os.path.exists(db_fname):
+			self.__initDB()
+		elif not self.__table_exists():
 			self.__initDB()
 	
 	def __initDB(self):
@@ -46,6 +48,14 @@ class LowestDB:
 	
 	def __cmd_deleteFromWhereXeq_(self, X):
 		return f"DELETE FROM {self.table_name} WHERE {X}=?"
+
+	def __table_exists(self):
+		conn = sqlite3.connect(self.db_fname)
+		c = conn.cursor()
+		c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?", (self.table_name,))
+		exists = c.fetchone() is not None
+		conn.close()
+		return exists
 
 	def __isReachLimitation(self, c):
 		dbsize = self.getTableLength(c)
