@@ -255,7 +255,7 @@ function addCard(item) {
 
   div.innerHTML = `
     <input type="checkbox" class="sel" data-path="${item.path}" onchange="updateSelection()">
-    <img class="thumb" src="${item.path}" onclick="showImage('${item.path}')">
+    <img class="thumb" src="${toAbsolutePath(item.path)}" onclick="showImage('${item.path}')">
     <div class="info">
       <div class="path">${item.path}</div>
       <div class="text">${item.text}</div>
@@ -268,6 +268,29 @@ function addCard(item) {
 function updateSelection() {
   const any = document.querySelectorAll('.sel:checked').length > 0;
   document.getElementById("actionBar").style.display = any ? "block" : "none";
+}
+
+function toAbsolutePath(path) {
+  const root = document.getElementById("rootInput").value;
+  
+  let fullPath;
+  
+  // 检查是否已经是绝对路径
+  if (path.match(/^[A-Z]:/i) || path.startsWith('/')) {
+    fullPath = path;
+  } else {
+    // 相对路径，拼接根目录
+    fullPath = root + (root.endsWith('/') || root.endsWith('\\') ? '' : '\\') + path;
+  }
+  
+  // 转换为 file:/// 格式
+  if (fullPath.match(/^[A-Z]:/i)) {
+    // Windows 路径
+    return 'file:///' + fullPath.replace(/\\/g, '/');
+  } else {
+    // Unix 路径
+    return 'file://' + fullPath;
+  }
 }
 
 function doCopy() {
@@ -316,7 +339,7 @@ function doDelete() {
 function showImage(path) {
   const preview = document.getElementById("imgPreview");
   const img = document.getElementById("previewImg");
-  img.src = path;
+  img.src = toAbsolutePath(path);
   preview.style.display = "flex";
 }
 
