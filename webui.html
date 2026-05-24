@@ -163,6 +163,8 @@
 </div>
 
 <div id="actionBar" style="display:none; margin-bottom:15px;">
+  <button onclick="selectAll()" style="background:#666;">Select All</button>
+  <button onclick="clearSelection()" style="background:#666;">Clear</button>
   <button onclick="doCopy()">Copy</button>
   <button onclick="doMove()">Move</button>
   <button onclick="doDelete()">Delete</button>
@@ -270,12 +272,13 @@ function addCard(item) {
   const div = document.createElement("div");
   div.className = "result-card";
 
+  const displayText = truncateText(item.text, 200);
   div.innerHTML = `
     <input type="checkbox" class="sel" data-path="${item.path}" onchange="updateSelection()">
     <img class="thumb" src="${toAbsolutePath(item.path)}" onclick="showImage('${item.path}')">
     <div class="info">
       <div class="path">${item.path}</div>
-      <div class="text">${item.text}</div>
+      <div class="text">${displayText}</div>
     </div>
   `;
 
@@ -285,6 +288,20 @@ function addCard(item) {
 function updateSelection() {
   const any = document.querySelectorAll('.sel:checked').length > 0;
   document.getElementById("actionBar").style.display = any ? "block" : "none";
+}
+
+function selectAll() {
+  document.querySelectorAll('.sel').forEach(checkbox => {
+    checkbox.checked = true;
+  });
+  updateSelection();
+}
+
+function clearSelection() {
+  document.querySelectorAll('.sel').forEach(checkbox => {
+    checkbox.checked = false;
+  });
+  updateSelection();
 }
 
 function showDBProgress(current, total, detail) {
@@ -324,6 +341,23 @@ function toAbsolutePath(path) {
     // Unix 路径
     return 'file://' + fullPath;
   }
+}
+
+function escapeHtml(unsafe) {
+  if (unsafe == null) return '';
+  return String(unsafe)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function truncateText(text, maxLen) {
+  if (!text) return '';
+  const s = String(text);
+  if (s.length <= maxLen) return escapeHtml(s);
+  return escapeHtml(s.slice(0, maxLen)) + '...';
 }
 
 function doCopy() {
