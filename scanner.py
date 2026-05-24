@@ -14,7 +14,7 @@ class Scanner:
         self.tree = None
 
     def create_tree(self):
-        self.tree = afile.fileLstMaker(self.root, filter_=['.jpg', '.JPG', '.png', '.PNG'])
+        self.tree = afile.fileLstMaker(self.root, filter_=['.jpg', '.png', '.jpeg', '.webp'])
         return self.tree
     
     def create_db(self, batch_size=10, progress_callback=None, force_rebuild=False):

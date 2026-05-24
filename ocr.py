@@ -1,6 +1,9 @@
 import easyocr
 import torch
 import warnings
+import numpy as np
+from pathlib import Path
+from PIL import Image
 
 warnings.filterwarnings('ignore')
 
@@ -16,7 +19,11 @@ class OCRFactory:
 		torch.set_num_threads(n_thread)
 	
 	def img2Text(self, img_path):
-		r = self.reader.readtext(img_path, paragraph=False)
+		with Image.open(img_path) as img:
+			if img.mode != 'RGB':
+				img = img.convert('RGB')
+			image_data = np.array(img)
+		r = self.reader.readtext(image_data, paragraph=False)
 		# print(r)
 		s = []
 		for fo in r:

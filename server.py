@@ -254,7 +254,7 @@ class WSServer:
 
 
 async def main():
-    server = WSServer("localhost", conf['backend_port'])
+    server = WSServer(conf['backend_host'], conf['backend_port'])
     await server.run_forever()
 
 if __name__ == "__main__":

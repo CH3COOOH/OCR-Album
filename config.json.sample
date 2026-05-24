@@ -3,5 +3,6 @@
     "db_path": "local.db",
     "use_gpu": false,
     "torch_thread": 2,
+    "backend_host": "127.0.0.1",
     "backend_port": 8765
 }

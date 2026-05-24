@@ -245,6 +245,8 @@ function createDB() {
   const root = document.getElementById("rootInput").value;
   if (!root) return alert("Root is empty.");
 
+  if (!confirm("Create database? This will remove any existing database and rebuild it. Continue?")) return;
+
   showDBProgress('Creating database...');
   ws.send(JSON.stringify({ cmd: "create_db", payload: root }));
 }
