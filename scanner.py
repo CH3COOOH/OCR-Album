@@ -54,6 +54,53 @@ class Scanner:
     
     def query(self, keyword):
         return self.db.search_by_text(keyword)
+    
+    def update_db(self, batch_size=10, progress_callback=None):
+        """Update database: add new files and remove deleted files."""
+        if self.ocr == None:
+            self.ocr = ocr.OCRFactory(n_thread=self.n_thread, gpu=self.gpu)
+        
+        # Get current files in tree
+        root_path = Path(self.root).resolve()
+        new_files = set()
+        for img in self.tree:
+            img_path = Path(img).resolve()
+            img_rel = img_path.relative_to(root_path).as_posix()
+            new_files.add(img_rel)
+        
+        # Get existing files from database
+        existing_files = set()
+        import sqlite3
+        conn_db = sqlite3.connect(self.db.db_fname)
+        c = conn_db.cursor()
+        result = list(c.execute(f"SELECT HASH FROM {self.db.db.table_name}"))
+        for row in result:
+            existing_files.add(row[0])
+        conn_db.close()
+        
+        total_ops = len(new_files) + len(existing_files)
+        current_op = 0
+        
+        # Add new files
+        for img_rel in new_files:
+            if img_rel not in existing_files:
+                img_path = self.root + '\\' + img_rel.replace('/', '\\')
+                text = self.ocr.img2Text(img_path)
+                if text != '':
+                    self.db.add_record(img_rel, text)
+            current_op += 1
+            if progress_callback:
+                progress_callback(current_op, total_ops, f"Adding new file: {img_rel}")
+        
+        # Remove deleted files
+        for db_file in existing_files:
+            if db_file not in new_files:
+                self.db.delete_path(db_file)
+            current_op += 1
+            if progress_callback:
+                progress_callback(current_op, total_ops, f"Removing deleted file: {db_file}")
+        
+        return 0
 
 if __name__ == '__main__':
     dbh = Scanner('test_img', 'testimgdb.db')

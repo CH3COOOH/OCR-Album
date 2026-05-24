@@ -151,6 +151,7 @@
     <div class="label">Root</div>
     <input id="rootInput" type="text">
     <button onclick="createDB()">CreateDB</button>
+    <button onclick="updateDB()" style="background:#28a745; margin-left:10px;">UpdateDB</button>
   </div>
 
   <div class="row">
@@ -194,7 +195,7 @@ function connectWS() {
         break;
 
       case "db_progress":
-        showDBProgress(msg.current, msg.total);
+        showDBProgress(msg.current, msg.total, msg.detail);
         break;
 
       case "search_result":
@@ -242,8 +243,16 @@ function createDB() {
   const root = document.getElementById("rootInput").value;
   if (!root) return alert("Root is empty.");
 
-  showDBProgress('Start creating datebase.');
+  showDBProgress('Creating database...');
   ws.send(JSON.stringify({ cmd: "create_db", payload: root }));
+}
+
+function updateDB() {
+  const root = document.getElementById("rootInput").value;
+  if (!root) return alert("Root is empty.");
+
+  showDBProgress('Updating database...');
+  ws.send(JSON.stringify({ cmd: "update_db", payload: root }));
 }
 
 function search() {
@@ -278,11 +287,11 @@ function updateSelection() {
   document.getElementById("actionBar").style.display = any ? "block" : "none";
 }
 
-function showDBProgress(current, total) {
+function showDBProgress(current, total, detail) {
   const status = document.getElementById("progressStatus");
   status.style.display = "block";
   if (typeof total === 'number' && total > 0) {
-    status.textContent = `Creating DB: ${current} / ${total}`;
+    status.textContent = `Progress: ${current} / ${total}${detail ? ' - ' + detail : ''}`;
   } else {
     status.textContent = current;
   }
