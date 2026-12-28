@@ -15,17 +15,18 @@ def load_config():
     parser.add_argument('-c', '--config', default=Path.cwd() / 'config.json',
                         help='Path to the configuration file (default: ./config.json)')
     args = parser.parse_args()
-    with open(args.config, 'r', encoding='utf-8') as o:
-        return json.load(o)
+    config_path = Path(args.config).resolve()
+    with config_path.open('r', encoding='utf-8') as o:
+        return json.load(o), config_path
 
 
-conf = load_config()
+conf, config_path = load_config()
 
 class WSServer:
     def __init__(self, host="localhost", port=8765):
         self.host = host
         self.port = port
-        self.scanner = scanner.Scanner(conf['root'], conf['db_path'])
+        self.scanner = scanner.Scanner(conf['root'], conf['db_path'], config_path=config_path)
         self.root = Path(self.scanner.root).resolve()
         self._server = None
 
