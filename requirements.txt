@@ -1,3 +1,2 @@
-easyocr
 websockets
 pillow

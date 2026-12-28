@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import argparse
 import json
 from pathlib import Path
 import os
@@ -8,8 +9,17 @@ import websockets
 
 import scanner
 
-with open('config.json', 'r') as o:
-    conf = json.load(o)
+
+def load_config():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-c', '--config', default=Path.cwd() / 'config.json',
+                        help='Path to the configuration file (default: ./config.json)')
+    args = parser.parse_args()
+    with open(args.config, 'r', encoding='utf-8') as o:
+        return json.load(o)
+
+
+conf = load_config()
 
 class WSServer:
     def __init__(self, host="localhost", port=8765):
