@@ -5,10 +5,8 @@ import pathdb
 import ocr
 
 class Scanner:
-    def __init__(self, dir_root, db_fname, n_thread, gpu):
+    def __init__(self, dir_root, db_fname):
         self.root = dir_root
-        self.n_thread = n_thread
-        self.gpu = gpu
         self.db = pathdb.PathDB(fname=db_fname)
         self.ocr = None
         self.tree = None
@@ -23,7 +21,7 @@ class Scanner:
             self.db = pathdb.PathDB(fname=self.db.db_fname)
 
         if self.ocr == None:
-            self.ocr = ocr.OCRFactory(n_thread=self.n_thread, gpu=self.gpu)
+            self.ocr = ocr.OCRFactory()
         batch = []
         n_files = len(self.tree)
         n_record = 0
@@ -57,8 +55,8 @@ class Scanner:
     
     def update_db(self, batch_size=10, progress_callback=None):
         """Update database: add new files and remove deleted files."""
-        if self.ocr == None:
-            self.ocr = ocr.OCRFactory(n_thread=self.n_thread, gpu=self.gpu)
+        if self.ocr is None:
+            self.ocr = ocr.OCRFactory()
         
         # Get current files in tree
         root_path = Path(self.root).resolve()

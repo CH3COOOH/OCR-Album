@@ -1,8 +1,9 @@
 {
     "root": "test_img",
     "db_path": "local.db",
-    "use_gpu": false,
-    "torch_thread": 2,
+    "llm_api": "",
+    "llm_api_key": "",
+    "llm_model": ""，
     "backend_host": "127.0.0.1",
     "backend_port": 8765
 }

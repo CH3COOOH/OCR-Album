@@ -15,10 +15,7 @@ class WSServer:
     def __init__(self, host="localhost", port=8765):
         self.host = host
         self.port = port
-        self.scanner = scanner.Scanner(conf['root'],
-                                    conf['db_path'],
-                                    n_thread=conf['torch_thread'],
-                                    gpu=conf['use_gpu'])
+        self.scanner = scanner.Scanner(conf['root'], conf['db_path'])
         self.root = Path(self.scanner.root).resolve()
         self._server = None
 
