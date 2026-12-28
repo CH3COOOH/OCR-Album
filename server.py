@@ -38,7 +38,7 @@ class WSServer:
         pass
 
     async def on_client_connect(self, ws):
-        await ws.send(json.dumps({'type': 'hello', 'payload': conf['root']}))
+        await ws.send(json.dumps({'type': 'hello', 'payload': str(self.root)}))
 
     async def on_client_disconnect(self, ws):
         print('Client offline.')

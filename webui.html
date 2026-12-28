@@ -323,26 +323,20 @@ function clearDBProgress() {
 }
 
 function toAbsolutePath(path) {
-  const root = document.getElementById("rootInput").value;
-  
+  const root = document.getElementById("rootInput").value.trim();
+  const normalizedPath = String(path).replace(/\\/g, '/');
   let fullPath;
-  
-  // 检查是否已经是绝对路径
-  if (path.match(/^[A-Z]:/i) || path.startsWith('/')) {
-    fullPath = path;
+
+  if (/^[A-Z]:\//i.test(normalizedPath) || normalizedPath.startsWith('/')) {
+    fullPath = normalizedPath;
   } else {
-    // 相对路径，拼接根目录
-    fullPath = root + (root.endsWith('/') || root.endsWith('\\') ? '' : '\\') + path;
+    fullPath = root.replace(/\\/g, '/').replace(/\/$/, '') + '/' + normalizedPath;
   }
-  
-  // 转换为 file:/// 格式
-  if (fullPath.match(/^[A-Z]:/i)) {
-    // Windows 路径
-    return 'file:///' + fullPath.replace(/\\/g, '/');
-  } else {
-    // Unix 路径
-    return 'file://' + fullPath;
+
+  if (/^[A-Z]:\//i.test(fullPath)) {
+    return 'file:///' + encodeURI(fullPath);
   }
+  return 'file://' + encodeURI(fullPath);
 }
 
 function escapeHtml(unsafe) {
