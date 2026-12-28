@@ -6,7 +6,7 @@ OCR-Album is a lightweight image OCR search tool for organizing and querying sca
 
 ## Features
 
-- Scan image folders for `.jpg`, `.png`, `.jpeg`, and `.webp` files
+- Scan image folders for `.jpg`, `.png`, `.jpeg`, `.webp`, `.heic`, and `.heif` files
 - Extract Chinese and English text from images using `easyocr`
 - Store OCR results in a local SQLite-backed index
 - Search images by text content

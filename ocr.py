@@ -179,6 +179,9 @@ def _detect_mime_type(image_bytes, filename=None):
     ):
         return "image/webp"
     if filename:
+        extension = Path(filename).suffix.lower()
+        if extension in {".heic", ".heif"}:
+            return "image/heic" if extension == ".heic" else "image/heif"
         mime_type, _ = mimetypes.guess_type(filename)
         if mime_type and mime_type.startswith("image/"):
             return mime_type
